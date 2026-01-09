@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Farm Sales</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#5bb8b0">
+  <style>
+    :root {
+      --bg: #e6f7f9;
+      --text: #1b3b2f;
+      --card: #d0f5e0;
+      --card-2: #ffffff;
+      --border: #90ddc0;
+      --accent: #5bb8b0;
+      --accent-2: #23897f;
+      --blue: #9fe3eb;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #c8f2ff, #d0f5e0);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--accent-2);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    input {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #eefaf6;
+    }
+
+    .product-card input[type="text"] {
+      width: 90%;
+      padding: 6px;
+      margin: 6px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .product-card input[type="number"] {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .total {
+      margin-top: 8px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    .actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .icon {
+      font-size: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: var(--blue);
+      color: #0d4a5b;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🛒 Farm Sales </h1>
+    <div class="toolbar">
+      <button id="installBtn">Install App</button>
+      <button id="exportBtn">Export CSV</button>
+      <span>Data saved locally</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="card">
+      <div class="section-title">
+        <span>Products (10 slots)</span>
+        <span style="font-size:12px;color:#4c6e63;">Click image to upload • Edit name inline</span>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><span>Sales history</span></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="historyTable"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const productGrid = document.getElementById("productGrid");
+    const historyTable = document.getElementById("historyTable");
+    const exportBtn = document.getElementById("exportBtn");
+    const installBtn = document.getElementById("installBtn");
+
+    // Load state from localStorage
+    let state = JSON.parse(localStorage.getItem("salesState_pwa")) || {
+      products: Array.from({ length: 10 }, (_, i) => ({
+        id: i,
+        name: "Product " + (i + 1),
+        image: "https://via.placeholder.com/200x120?text=Product+" + (i + 1)
+      })),
+      history: []
+    };
+
+    function saveState() {
+      localStorage.setItem("salesState_pwa", JSON.stringify(state));
+    }
+
+    // Render product slots
+    function renderProducts() {
+      productGrid.innerHTML = "";
+      state.products.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+        <img src="${p.image}" alt="${p.name}">
+        <input type="text" value="${p.name}" class="name" />
+        <div class="inputs">
+          <input type="number" inputmode="numeric" placeholder="Quantity" class="qty" min="0" step="1" />
+          <input type="number" inputmode="numeric" placeholder="Price/unit" class="price" min="0" step="0.01" />
+        </div>
+        <div class="total">Total: ₹0.00</div>
+        <div class="actions">
+          <button class="primary sale-btn"><span class="icon">🛒</span> Sale</button>
+        </div>
+      `;
+        productGrid.appendChild(card);
+
+        const nameInput = card.querySelector(".name");
+        const img = card.querySelector("img");
+        const qtyInput = card.querySelector(".qty");
+        const priceInput = card.querySelector(".price");
+        const totalDiv = card.querySelector(".total");
+        const saleBtn = card.querySelector(".sale-btn");
+
+        // Update product name
+        nameInput.addEventListener("input", () => {
+          p.name = nameInput.value.trim() || "Unnamed";
+          saveState();
+        });
+
+        // Change product image
+        img.addEventListener("click", () => {
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = "image/*";
+          fileInput.onchange = () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              p.image = reader.result;
+              saveState();
+              renderProducts();
+            };
+            reader.readAsDataURL(file);
+          };
+          fileInput.click();
+        });
+
+        // Update total live
+        function updateTotal() {
+          const qty = Number(qtyInput.value) || 0;
+          const price = Number(priceInput.value) || 0;
+          totalDiv.textContent = "Total: ₹" + (qty * price).toFixed(2);
+        }
+        qtyInput.addEventListener("input", updateTotal);
+        priceInput.addEventListener("input", updateTotal);
+
+        // Sale button
+        saleBtn.addEventListener("click", () => {
+          const qty = Number(qtyInput.value);
+          const price = Number(priceInput.value);
+          if (!(qty > 0) || !(price > 0)) {
+            alert("Enter valid quantity and price!");
+            return;
+          }
+          const total = qty * price;
+          const now = new Date();
+
+          // Separate date and time
+          const dateStr = now.toLocaleDateString();
+          const timeStr = now.toLocaleTimeString();
+
+          state.history.unshift({
+            date: dateStr,
+            time: timeStr,
+            product: p.name,
+            qty,
+            price,
+            total
+          });
+          saveState();
+          renderHistory();
+
+          // Reset inputs
+          qtyInput.value = "";
+          priceInput.value = "";
+          updateTotal();
+
+          // Toast message
+          alert("✅ Sale recorded!");
+        });
+      });
+    }
+
+    // Render history table
+    function renderHistory() {
+      historyTable.innerHTML = state.history.map(h => `
+      <tr>
+        <td>${h.date}</td>
+        <td>${h.time}</td>
+        <td>${h.product}</td>
+        <td>${h.qty}</td>
+        <td>₹${h.price.toFixed(2)}</td>
+        <td><strong>₹${h.total.toFixed(2)}</strong></td>
+      </tr>
+    `).join("");
+    }
+
+    // Export CSV
+    exportBtn.addEventListener("click", () => {
+      const headers = ["Date", "Time", "Product", "Qty", "Price", "Total"];
+      const rows = state.history.map(h => [
+        h.date, h.time, h.product, h.qty, h.price.toFixed(2), h.total.toFixed(2)
+      ]);
+      const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "sales_history.csv";
+      document.body.appendChild(a); a.click();
+      a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Install App (PWA)
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    });
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js')
+        .then(() => console.log("Service Worker registered"))
+        .catch(err => console.error("SW registration failed:", err));
+    }
+
+    // Initial render
+    renderProducts();
+    renderHistory();
+  </script>
